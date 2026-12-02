@@ -1633,19 +1633,30 @@ class ControlsUI(BasePlugin):
 
         self._finish_generation()
 
-        # Oppna webblasare med fordrojning for stabilitet
-        output = self.app.context.get("output_path")
-        if output:
-            index = Path(output) / "index.html"
-            if index.exists():
-                self.app.after(
-                    100, lambda: webbrowser.open(index.as_uri())
-                )
+        # Open the actual published gallery, not a guessed source-based path.
+        generated = self.app.context.get("html_output")
+        if generated:
+            index = Path(generated).resolve()
+            if index.is_file():
+                self.app.after(100, lambda: self._open_generated_gallery(index))
 
         messagebox.showinfo(
             "Klart!",
             "Galleriet har genererats!\n\nTid: %ds" % int(elapsed)
         )
+
+    def _open_generated_gallery(self, index: Path) -> None:
+        """Launch browser and file manager independently after successful export."""
+        if not index.is_file():
+            return
+        try:
+            webbrowser.open(index.as_uri())
+        except Exception as exc:
+            self.write_log("Kunde inte öppna HTML-filen: %s" % exc, "error")
+        try:
+            self._open_in_os(index.parent)
+        except Exception as exc:
+            self.write_log("Kunde inte öppna gallerimappen: %s" % exc, "error")
 
     def _on_generation_error(self, error: Exception) -> None:
         """Hantera fel under generering (kors i main thread)."""
