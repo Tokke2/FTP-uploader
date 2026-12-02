@@ -69,3 +69,9 @@ Läs denna fil vid början av varje ny chatt och före ändringar. Reglerna är 
 4. Granska diff och oavsiktliga genererade filer/hemligheter.
 5. Publicera på endast aktiv branch och befintlig Latest-release enligt ovan; ingen PR eller merge.
 6. Beskriv ärligt kvarvarande krav. AGENTS.md är en arbetsinstruktion, inte ett bevis på att alla funktioner finns.
+
+## Förtydliganden från nästa regelmeddelande
+
+- Dagens ordinarie loggning önskas bestå av totalt tre filer, plus en separat samlad aktiv fellogg. Vilka tre strömmar som ska konsolideras måste definieras innan befintliga diagnostikloggar tas bort. Detta är ännu inte implementerat.
+- Samma enda avsedda standardbranch ska användas av framtida chattar och releasepublicering; aldrig main som alternativ källa. GitHubs standardbranchbyte nekades med 403 i föregående försök; branchradering är inte utförd och får inte påstås vara klar.
+- Förslagsräknare: 1 nytt användarmeddelande sedan ankaret.

@@ -987,12 +987,16 @@ class GalleryViewMixin:
                     pass
 
     def _preview_nav(self, d: int) -> None:
+        if not self.image_files:
+            return
         self._preview_index = (
             (self._preview_index + d) % len(self.image_files)
         )
         self._update_preview()
 
     def _rotate_in_preview(self, deg: int) -> None:
+        if not self.image_files:
+            return
         p   = self.image_files[self._preview_index]
         rot = (self.image_rotations.get(p, 0) + deg) % 360
         if rot == 0:
@@ -1003,16 +1007,30 @@ class GalleryViewMixin:
         self._update_preview()
         self._mark_changed()
 
-    def _delete_in_preview(self) -> None:
-        self.selected_indices = {self._preview_index}
+    def _delete_in_preview(self) -> str:
+        # Consume Delete so it cannot also reach another binding.
+        if not self.image_files:
+            return "break"
+        previous_count = len(self.image_files)
+        old_index = self._preview_index
+        self.selected_indices = {old_index}
         self.delete_selected(None)
         if self.image_files:
-            self._preview_index = min(
-                self._preview_index, len(self.image_files) - 1
-            )
+            deleted = len(self.image_files) < previous_count
+            self._preview_index = max(0, min(old_index - int(deleted), len(self.image_files) - 1))
             self._update_preview()
+            if self.widget_exists(self._preview_win):
+                self._preview_win.focus_set()
         elif self.widget_exists(self._preview_win):
-            self._preview_win.destroy()
+            # Keep the browser open even when its last image was removed.
+            self._preview_index = 0
+            self._preview_img_lbl.configure(image="", text="Inga bilder kvar")
+            self._preview_img_lbl.image = None
+            self._preview_counter.configure(text="0 / 0")
+            self._preview_fname.configure(text="")
+            self._preview_info.configure(text="")
+            self._preview_rot_lbl.configure(text="")
+        return "break"
 
     def _create_context_menu(self) -> None:
         m = tk.Menu(self.app, tearoff=0)
