@@ -1058,6 +1058,11 @@ class App(tk.Tk):
             self._check_screen_bounds()
         except Exception as exc:
             log_startup_exc("show_window/_check_screen_bounds", exc)
+        if not getattr(self, '_initial_reveal_sized', False):
+            from workspace_design import reveal_geometry
+            width, height = reveal_geometry(self.winfo_screenwidth(), self.winfo_screenheight())
+            self.geometry('%dx%d+20+20' % (width, height))
+            self._initial_reveal_sized = True
         self.deiconify()
         self.lift()
         self.focus_force()
@@ -1471,6 +1476,8 @@ class App(tk.Tk):
             else theme_name
         )
         self.theme_engine.apply(resolved)
+        from workspace_design import apply_density
+        apply_density(self, self.settings.get('ui_density', 'comfortable'))
         self.settings["theme"] = theme_name
         save_json(get_config_path() / SETTINGS_FILE, self.settings)
 

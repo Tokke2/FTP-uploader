@@ -56,6 +56,8 @@ def apply_styles(root):
     style.configure('Studio.Title.TLabel', background=colors['bg'], foreground=colors['cyan'], font=(family, 23, 'bold'))
     style.configure('Studio.TButton', padding=(12, 9), font=(family, 11))
     style.map('Studio.TButton', foreground=[('disabled', '#666666')])
+    style.configure('Studio.Primary.TButton', padding=(14, 12), font=(family, 11, 'bold'))
+    style.map('Studio.Primary.TButton', foreground=[('!disabled', colors['cyan'])])
     style.configure('Studio.TPanedwindow', background=colors['border'])
 
 
@@ -112,3 +114,28 @@ def navigation_columns(width):
 
 def density_padding(mode):
     return (9, 5) if mode == 'compact' else (14, 11)
+
+
+def settings_columns(width):
+    # Two complete forms need room for translated labels and path fields.
+    return 2 if width >= 1180 else 1
+
+
+def reveal_geometry(width, height):
+    """Use almost all available height without forcing horizontal maximization."""
+    return max(280, min(1760, width - 48)), max(240, height - 96)
+
+
+def apply_density(root, mode):
+    """Named ttk styles shared by forms/dialogs, without shrinking fonts."""
+    from tkinter import ttk
+    style = ttk.Style(root)
+    compact = mode == 'compact'
+    padding = density_padding(mode)
+    for name in ('TButton', 'Studio.TButton'):
+        style.configure(name, padding=padding)
+    style.configure('TEntry', padding=(6, 4 if compact else 7))
+    style.configure('TCombobox', padding=(6, 4 if compact else 7))
+    style.configure('TLabelframe', padding=8 if compact else 14)
+    style.configure('Treeview', rowheight=round(root.winfo_fpixels('1p') * (19 if compact else 25)))
+    style.configure('Treeview.Heading', padding=(8, 5 if compact else 9))

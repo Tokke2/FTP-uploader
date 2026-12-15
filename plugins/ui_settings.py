@@ -308,6 +308,14 @@ class SettingsUI(GeneratedGalleryMixin, BasePlugin):
             width = int(getattr(event, "width", 0) or 0)
             if width <= 0:
                 return
+            from workspace_design import settings_columns
+            columns = settings_columns(width)
+            if columns != getattr(self, '_section_columns', None):
+                self._section_columns = columns
+                for index, section in enumerate(self._sections):
+                    section.grid_configure(row=index // columns, column=index % columns)
+                for column in range(2):
+                    self.section_host.columnconfigure(column, weight=1 if column < columns else 0, uniform='settings' if column < columns else '')
             compact = width < self.COMPACT_WIDTH
             if compact == getattr(self, "_compact", None):
                 self._apply_layout(compact, width)   # finjustera slider
@@ -328,7 +336,8 @@ class SettingsUI(GeneratedGalleryMixin, BasePlugin):
                 pady_x, wrap = 15, 0     # = ursprungligt sektions-padx
             for w in self._sections if hasattr(self, "_sections") else []:
                 if self.widget_exists(w):
-                    w.config(padx=pady_x)
+                    density = self.app.settings.get('ui_density', 'comfortable')
+                    w.config(padx=pady_x, pady=7 if density == 'compact' else 14)
             if self.widget_exists(getattr(self, "_output_label", None)):
                 self._output_label.config(wraplength=wrap)
             q = getattr(self, "_quality_scale", None)
@@ -352,7 +361,7 @@ class SettingsUI(GeneratedGalleryMixin, BasePlugin):
             font=self._font("bold"),      # Z3: DPI-anpassad
             padx=15, pady=10,
         )
-        f.pack(fill=fill, padx=10, pady=pady)
+        f.grid(row=len(self._sections), column=0, sticky="new", padx=12, pady=10)
         self._reg_panels(f)
         if hasattr(self, "_sections"):
             self._sections.append(f)
@@ -485,6 +494,10 @@ class SettingsUI(GeneratedGalleryMixin, BasePlugin):
         # Scroll-container
         self.canvas, self.container = self._build_scroll_container(parent)
 
+        # A separate grid host avoids mixing pack/grid with the bottom actions.
+        self.section_host = tk.Frame(self.container, bg=self._bg)
+        self.section_host.pack(fill=tk.X, expand=True)
+        self._reg_panels(self.section_host)
         # UI-sektioner
         self.create_folder_section()
         self.create_gallery_section()
@@ -702,7 +715,7 @@ class SettingsUI(GeneratedGalleryMixin, BasePlugin):
     def create_folder_section(self) -> None:
         """Bildmapp och output-mapp."""
         bg    = self._bg
-        frame = self._mk_section(self.container, "Mappar", pady=(10, 5))
+        frame = self._mk_section(self.section_host, "Mappar", pady=(10, 5))
 
         # Bildmapp
         self._mk_label(frame, "Bildmapp:").grid(
@@ -763,7 +776,7 @@ class SettingsUI(GeneratedGalleryMixin, BasePlugin):
     def create_gallery_section(self) -> None:
         """Titel, beskrivning, tema (3 st), kolumner."""
         bg    = self._bg
-        frame = self._mk_section(self.container, "Galleri")
+        frame = self._mk_section(self.section_host, "Galleri")
 
         # Titel
         self._mk_label(frame, "Titel:").grid(
@@ -838,7 +851,7 @@ class SettingsUI(GeneratedGalleryMixin, BasePlugin):
     def create_image_section(self) -> None:
         """Thumbnail, kvalitet, EXIF."""
         bg    = self._bg
-        frame = self._mk_section(self.container, "Bildinstallningar")
+        frame = self._mk_section(self.section_host, "Bildinstallningar")
 
         # Miniatyr
         self._mk_label(frame, "Miniatyr:").grid(
@@ -936,7 +949,7 @@ class SettingsUI(GeneratedGalleryMixin, BasePlugin):
     def create_ftp_section(self) -> None:
         """FTP-konfiguration. Losenord sparas ALDRIG."""
         bg    = self._bg
-        frame = self._mk_section(self.container, "FTP (valfritt)")
+        frame = self._mk_section(self.section_host, "FTP (valfritt)")
 
         self.ftp_enabled_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(

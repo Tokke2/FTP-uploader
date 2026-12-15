@@ -4,7 +4,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 from app_paths import config_dir
-from workspace_design import TOKENS, apply_styles, load_state, save_state, pane_orientation, palette, navigation_icon, navigation_columns, density_padding
+from workspace_design import TOKENS, apply_styles, load_state, save_state, pane_orientation, palette, navigation_icon, navigation_columns, density_padding, apply_density
 
 
 class Workspace:
@@ -67,7 +67,7 @@ class Workspace:
                    ('Förhandsvisa senaste galleri', lambda: self.call('_controls', 'open_preview')),
                    ('Öppna exportmappen', lambda: self.call('_settings', 'open_output_folder'))]
         for label, callback in actions:
-            ttk.Button(self.left, text=label, command=callback, style='Studio.TButton').pack(fill='x', pady=4)
+            ttk.Button(self.left, text=label, command=callback, style='Studio.Primary.TButton' if label == 'Generera galleri' else 'Studio.TButton').pack(fill='x', pady=4)
         ttk.Label(self.left, text='Börja med en källmapp. Originalvideor konverteras vid behov under exporten.',
                   style='Studio.TLabel', wraplength=350).pack(fill='x', pady=8)
         ttk.Label(self.right, text='Projekt och driftstatus', style='Studio.TLabel', font=('TkDefaultFont', 14, 'bold')).pack(anchor='w')
@@ -93,12 +93,16 @@ class Workspace:
     def change_density(self, event=None):
         self.state['density'] = 'compact' if self.density.get() == 'Kompakt' else 'comfortable'
         self.refresh_theme()
+        self.app.settings['ui_density'] = self.state['density']
+        settings = self.app.context.get('_settings')
+        if settings:
+            settings._on_container_configure(type('Size', (), {'width': settings.container.winfo_width()})())
         self.save()
         self.schedule_resize(None)
 
     def refresh_theme(self):
         apply_styles(self.app)
-        ttk.Style(self.app).configure('Studio.TButton', padding=density_padding(self.state.get('density')))
+        apply_density(self.app, self.state.get('density'))
         colors = palette(self.app)
         self.home.configure(bg=colors['bg'])
         self.panes.configure(bg=colors['border'])

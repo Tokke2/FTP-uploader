@@ -589,11 +589,15 @@ class ControlsUI(BasePlugin):
         else:
             parent = self.app.main_frame
 
-        self._build_main_buttons(parent)
+        # Reserve action/status space before the expanding log is packed.
+        footer = tk.Frame(parent, bg=self.COLOR_BG)
+        footer.pack(side=tk.BOTTOM, fill=tk.X)
+        self._panels.append(footer)
+        self._build_main_buttons(footer)
+        self._build_progress_section(footer)
         self._build_quick_actions(parent)
-        self._build_progress_section(parent)
-        self._build_log_section(parent)
         self._build_stats_section(parent)
+        self._build_log_section(parent)
 
     def _build_main_buttons(self, parent) -> None:
         """

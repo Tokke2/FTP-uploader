@@ -1161,7 +1161,7 @@ class GalleryView(GalleryViewMixin, BasePlugin):
 
         outer = tk.Frame(self.inner_frame, bg=border, padx=3, pady=3)
         outer.grid(row=row, column=col, padx=4, pady=4, sticky="n")
-        inner = tk.Frame(outer, bg=bg, padx=4, pady=4)
+        inner = tk.Frame(outer, bg=bg, padx=6, pady=6)
         inner.pack()
 
         # Equal image wells keep portrait/landscape cards aligned without cropping.
@@ -1189,7 +1189,7 @@ class GalleryView(GalleryViewMixin, BasePlugin):
                 inner,
                 text="R%d" % self.image_rotations[img_path],
                 bg=self.COLOR_ROT, fg=self.COLOR_BTN_FG,
-                font=("Segoe UI", 7, "bold"), padx=3,
+                font=("TkDefaultFont", 9, "bold"), padx=3,
             ).place(relx=1.0, rely=0, anchor="ne")
 
         # Events
